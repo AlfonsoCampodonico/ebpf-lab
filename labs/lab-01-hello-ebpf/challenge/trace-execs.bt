@@ -1,0 +1,25 @@
+// Lab 01 challenge skeleton.
+// Complete the TODOs; the verifier grades observable output.
+
+BEGIN {
+    printf("%-6s %-5s %-6s %-10s %s\n", "PID", "UID", "PPID", "COMM", "PATH");
+}
+
+tracepoint:syscalls:sys_enter_execve {
+    // TODO 1: print one row per exec.
+    //   Fields in order: pid, uid, ppid (use `curtask->real_parent->tgid`
+    //   via a helper macro, or `ppid` if your bpftrace build exposes it),
+    //   comm, and args->filename (a user pointer — you'll need str()).
+    //
+    // Hint:  $path = str(args->filename);
+
+    // TODO 2: update a count map keyed by path.
+    //   @by_path[$path] = count();
+}
+
+END {
+    // TODO 3: on Ctrl-C, print the top-10 paths by count.
+    //
+    // bpftrace can print @maps automatically on exit, but to get
+    // "top-10" you'll want to `print(@by_path, 10)`.
+}

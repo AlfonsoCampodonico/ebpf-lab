@@ -1,0 +1,24 @@
+BEGIN {
+    printf("%-20s %-6s %-5s %-12s %-8s %s\n", "TS_NS", "PID", "UID", "COMM", "FLAGS", "PATH");
+}
+
+tracepoint:syscalls:sys_enter_openat {
+    $path = str(args->filename);
+
+    if (strncmp($path, "/proc/",   6) == 0) { return; }
+    if (strncmp($path, "/sys/",    5) == 0) { return; }
+    if (strncmp($path, "/dev/pts", 8) == 0) { return; }
+
+    if (comm == "bpftrace" || comm == "bash" || comm == "sh" || comm == "kubelet") {
+        return;
+    }
+
+    printf("%-20lu %-6d %-5d %-12s %-8x %s\n",
+           nsecs, pid, uid, comm, args->flags, $path);
+    @by_comm[comm] = count();
+}
+
+END {
+    print(@by_comm, 10);
+    clear(@by_comm);
+}

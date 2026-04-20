@@ -1,0 +1,48 @@
+# Lab 07 challenge — fill in a layered CiliumNetworkPolicy.
+# After editing, `kubectl apply -f challenge/policy.yaml` and run
+# `make verify LAB=07`.
+#
+# Checklist:
+#   [ ] default-deny ingress+egress for the namespace
+#   [ ] frontend -> api (TCP 8080) allowed
+#   [ ] api -> db (TCP 5432) allowed
+#   [ ] egress to kube-dns (UDP 53) allowed for all
+
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny
+  namespace: ebpf-lab
+spec:
+  # TODO: select every pod in the namespace, with empty ingress+egress rules
+  # endpointSelector: {}
+  # ingress: []
+  # egress: []
+
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: ebpf-lab
+spec:
+  # TODO: allow UDP:53 egress to kube-dns for every pod
+
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: frontend-to-api
+  namespace: ebpf-lab
+spec:
+  # TODO: endpointSelector app=api; ingress fromEndpoints app=frontend on TCP 8080
+
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: api-to-db
+  namespace: ebpf-lab
+spec:
+  # TODO: endpointSelector app=db; ingress fromEndpoints app=api on TCP 5432

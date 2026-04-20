@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: io-pressure
+  namespace: ebpf-lab
+  labels:
+    lab: "02"
+spec:
+  restartPolicy: Always
+  containers:
+    - name: reader
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          dd if=/dev/zero of=/tmp/file bs=1M count=64 2>/dev/null
+          while true; do
+            for i in 1 2 3 4 5 6 7 8; do
+              dd if=/tmp/file of=/dev/null bs=4k count=1024 2>/dev/null &
+            done
+            wait
+            sleep 1
+          done

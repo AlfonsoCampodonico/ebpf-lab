@@ -1,0 +1,20 @@
+# Build artifacts
+**/build/
+**/*.bpf.o
+labs/**/bpf/*_bpfe*.go
+labs/**/bpf/*_bpfe*.o
+labs/**/execlog
+labs/**/vmlinux.h
+
+# Go
+*.test
+*.out
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Student-local
+**/REFLECTION.local.md

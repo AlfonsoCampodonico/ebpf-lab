@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: udp-flood
+  namespace: ebpf-lab
+  labels:
+    lab: "05"
+    role: attacker
+spec:
+  restartPolicy: Always
+  containers:
+    - name: flood
+      image: nicolaka/netshoot:latest
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          # Wait until target pod is reachable via its ClusterIP service
+          while ! getent hosts udp-target >/dev/null; do sleep 1; done
+          while true; do
+            # 10 pps is enough to see the counters move without hammering
+            hping3 -2 -c 10 -i u100000 -p 4242 udp-target 2>/dev/null || \
+              nc -u -w1 udp-target 4242 < /dev/null
+            sleep 1
+          done
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: udp-target
+  namespace: ebpf-lab
+  labels:
+    lab: "05"
+    role: target
+spec:
+  restartPolicy: Always
+  containers:
+    - name: listen
+      image: nicolaka/netshoot:latest
+      command: ["/bin/sh", "-c"]
+      args: ["nc -u -l -k -p 4242 >/dev/null"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: udp-target
+  namespace: ebpf-lab
+spec:
+  selector:
+    role: target
+    lab: "05"
+  ports:
+    - name: udp4242
+      protocol: UDP
+      port: 4242
+      targetPort: 4242

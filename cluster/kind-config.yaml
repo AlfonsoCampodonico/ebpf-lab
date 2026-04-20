@@ -1,0 +1,59 @@
+# Kind cluster tuned for eBPF labs 01–06.
+#
+# Key choices:
+# - 1 control-plane + 2 workers: enough to demonstrate pod-to-pod networking
+#   across nodes in later labs.
+# - Default CNI (kindnet) kept enabled; Lab 07 swaps it for Cilium using
+#   cluster/kind-config-cilium.yaml.
+# - extraMounts for /sys/fs/bpf and /sys/kernel/debug so students can
+#   inspect BPF state from inside node containers (`docker exec ...`) and
+#   so privileged DaemonSets can load programs.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: ebpf-lab
+networking:
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/16"
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: /sys/fs/bpf
+        containerPath: /sys/fs/bpf
+        propagation: Bidirectional
+      - hostPath: /sys/kernel/debug
+        containerPath: /sys/kernel/debug
+        propagation: Bidirectional
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ebpf-lab.role=control-plane"
+  - role: worker
+    extraMounts:
+      - hostPath: /sys/fs/bpf
+        containerPath: /sys/fs/bpf
+        propagation: Bidirectional
+      - hostPath: /sys/kernel/debug
+        containerPath: /sys/kernel/debug
+        propagation: Bidirectional
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ebpf-lab.role=worker,ebpf-lab.worker=a"
+  - role: worker
+    extraMounts:
+      - hostPath: /sys/fs/bpf
+        containerPath: /sys/fs/bpf
+        propagation: Bidirectional
+      - hostPath: /sys/kernel/debug
+        containerPath: /sys/kernel/debug
+        propagation: Bidirectional
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ebpf-lab.role=worker,ebpf-lab.worker=b"

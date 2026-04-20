@@ -1,0 +1,35 @@
+# Kind cluster for Lab 07 (Cilium) and Lab 08 (Tetragon).
+# Disables the default CNI and kube-proxy so Cilium can take over both.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: ebpf-lab
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: none
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/16"
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: /sys/fs/bpf
+        containerPath: /sys/fs/bpf
+        propagation: Bidirectional
+      - hostPath: /sys/kernel/debug
+        containerPath: /sys/kernel/debug
+        propagation: Bidirectional
+  - role: worker
+    extraMounts:
+      - hostPath: /sys/fs/bpf
+        containerPath: /sys/fs/bpf
+        propagation: Bidirectional
+      - hostPath: /sys/kernel/debug
+        containerPath: /sys/kernel/debug
+        propagation: Bidirectional
+  - role: worker
+    extraMounts:
+      - hostPath: /sys/fs/bpf
+        containerPath: /sys/fs/bpf
+        propagation: Bidirectional
+      - hostPath: /sys/kernel/debug
+        containerPath: /sys/kernel/debug
+        propagation: Bidirectional

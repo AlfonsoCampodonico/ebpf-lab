@@ -1,0 +1,33 @@
+# Cilium Helm values tuned for a 3-node kind cluster.
+kubeProxyReplacement: true
+k8sServiceHost: ebpf-lab-control-plane
+k8sServicePort: 6443
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+  ui:
+    enabled: true
+ipam:
+  mode: kubernetes
+operator:
+  replicas: 1
+# Helpful to see map contents in Lab 07
+bpf:
+  preallocateMaps: false
+securityContext:
+  capabilities:
+    ciliumAgent:
+      - CHOWN
+      - KILL
+      - NET_ADMIN
+      - NET_RAW
+      - IPC_LOCK
+      - SYS_ADMIN
+      - SYS_RESOURCE
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+      - BPF
+      - PERFMON

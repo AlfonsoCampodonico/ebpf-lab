@@ -1,0 +1,15 @@
+BEGIN {
+    printf("%-6s %-5s %-6s %-10s %s\n", "PID", "UID", "PPID", "COMM", "PATH");
+}
+
+tracepoint:syscalls:sys_enter_execve {
+    $path = str(args->filename);
+    $ppid = curtask->real_parent->tgid;
+    printf("%-6d %-5d %-6d %-10s %s\n", pid, uid, $ppid, comm, $path);
+    @by_path[$path] = count();
+}
+
+END {
+    print(@by_path, 10);
+    clear(@by_path);
+}

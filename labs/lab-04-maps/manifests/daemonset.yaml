@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: execlog
+  namespace: ebpf-lab
+  labels:
+    app: execlog
+    lab: "04"
+spec:
+  selector:
+    matchLabels:
+      app: execlog
+  template:
+    metadata:
+      labels:
+        app: execlog
+    spec:
+      hostPID: true
+      hostNetwork: true
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: execlog
+          image: execlog:local
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            privileged: true
+            capabilities:
+              add:
+                - BPF
+                - PERFMON
+                - SYS_ADMIN
+                - SYS_RESOURCE
+          volumeMounts:
+            - name: bpf-fs
+              mountPath: /sys/fs/bpf
+              mountPropagation: Bidirectional
+            - name: debug-fs
+              mountPath: /sys/kernel/debug
+      volumes:
+        - name: bpf-fs
+          hostPath:
+            path: /sys/fs/bpf
+            type: Directory
+        - name: debug-fs
+          hostPath:
+            path: /sys/kernel/debug
+            type: Directory

@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: file-gen
+  namespace: ebpf-lab
+  labels:
+    lab: "03"
+spec:
+  restartPolicy: Always
+  containers:
+    - name: gen
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          mkdir -p /tmp/target
+          while true; do
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+              touch /tmp/target/file-$i
+              cat /tmp/target/file-$i >/dev/null
+            done
+            sleep 1
+          done

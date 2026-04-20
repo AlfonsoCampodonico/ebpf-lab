@@ -1,0 +1,22 @@
+// Lab 03 challenge skeleton.
+
+BEGIN {
+    printf("%-20s %-6s %-5s %-12s %-8s %s\n", "TS_NS", "PID", "UID", "COMM", "FLAGS", "PATH");
+}
+
+tracepoint:syscalls:sys_enter_openat {
+    // TODO 1: $path = str(args->filename);
+
+    // TODO 2: filter out /proc /sys /dev/pts paths
+    //   if (strncmp($path, "/proc/", 6) == 0) { return; }
+
+    // TODO 3: filter out noisy comms
+
+    // TODO 4: printf one line per event
+
+    // TODO 5: @by_comm[comm] = count();
+}
+
+END {
+    // print(@by_comm, 10);
+}
